@@ -681,7 +681,7 @@
 			<key>comment</key>
 			<string>Dont scope preceding whitespace as string.regex</string>
 			<key>end</key>
-			<string>(?&lt;=[/igmuy])</string>
+			<string>(?&lt;=[/dgimsuvy])</string>
 			<key>patterns</key>
 			<array>
 				<dict>
@@ -696,7 +696,7 @@
 						</dict>
 					</dict>
 					<key>end</key>
-					<string>(/)[igmuy]*</string>
+					<string>(/)[dgimsuvy]*</string>
 					<key>endCaptures</key>
 					<dict>
 						<key>1</key>
@@ -719,7 +719,7 @@
 		</dict>
 		<dict>
 			<key>begin</key>
-			<string>\?</string>
+			<string>(?&lt;!\?)\?(?!\?|\.(?![0-9]))</string>
 			<key>beginCaptures</key>
 			<dict>
 				<key>0</key>
@@ -1348,19 +1348,19 @@
 			<array>
 				<dict>
 					<key>match</key>
-					<string>(?&lt;!\w|\$)0[xX]\h+\b</string>
+					<string>(?&lt;!\w|\$)0[xX]\h[\h_]*n?(?!\w)</string>
 					<key>name</key>
 					<string>constant.numeric.hex.js</string>
 				</dict>
 				<dict>
 					<key>match</key>
-					<string>(?&lt;!\w|\$)0[bB][01]+\b</string>
+					<string>(?&lt;!\w|\$)0[bB][01][01_]*n?(?!\w)</string>
 					<key>name</key>
 					<string>constant.numeric.binary.js</string>
 				</dict>
 				<dict>
 					<key>match</key>
-					<string>(?&lt;!\w|\$)0[oO][0-7]+\b</string>
+					<string>(?&lt;!\w|\$)0[oO][0-7][0-7_]*n?(?!\w)</string>
 					<key>name</key>
 					<string>constant.numeric.octal.js</string>
 				</dict>
@@ -1370,11 +1370,12 @@
         				(?&lt;!\w|\$)							    # Ensure word boundry
                         [+-]?                                   # Optional sign
         				(?&gt;
-        					(
-        						(0|[1-9][0-9]*)(\.[0-9]*)?		# 0 or 1 or 1. or 1.0
-        					  | \.[0-9]+						# .1
+        					(0|[1-9][0-9_]*)n					# BigInt (ES2020)
+        				  |	(
+        						(0|[1-9][0-9_]*)(\.[0-9_]*)?	# 0 or 1 or 1. or 1.0 or 1_000.5
+        					  | \.[0-9][0-9_]*					# .1
         					)
-        					([eE][+-]?[0-9]+)?					# Exponent
+        					([eE][+-]?[0-9][0-9_]*)?			# Exponent
         				)
         				(?!\w)									# Ensure word boundry
         			</string>
@@ -1389,7 +1390,7 @@
 			<array>
 				<dict>
 					<key>match</key>
-					<string>%=|\+=|\-=|\*=|(?&lt;!\()/=</string>
+					<string>%=|\+=|\-=|\*\*=|\*=|(?&lt;!\()/=</string>
 					<key>name</key>
 					<string>keyword.operator.assignment.compound.js</string>
 				</dict>
@@ -1401,15 +1402,27 @@
 				</dict>
 				<dict>
 					<key>match</key>
+					<string>&amp;&amp;=|\|\|=|\?\?=</string>
+					<key>name</key>
+					<string>keyword.operator.assignment.compound.logical.js</string>
+				</dict>
+				<dict>
+					<key>match</key>
 					<string>!==|!=|&lt;=|&gt;=|===|==|&lt;|&gt;</string>
 					<key>name</key>
 					<string>keyword.operator.comparison.js</string>
 				</dict>
 				<dict>
 					<key>match</key>
-					<string>&amp;&amp;|!|\|\|</string>
+					<string>\?\?|&amp;&amp;|!|\|\|</string>
 					<key>name</key>
 					<string>keyword.operator.logical.js</string>
+				</dict>
+				<dict>
+					<key>match</key>
+					<string>\?\.(?![0-9])</string>
+					<key>name</key>
+					<string>keyword.operator.accessor.js</string>
 				</dict>
 				<dict>
 					<key>match</key>
@@ -1449,7 +1462,7 @@
 				</dict>
 				<dict>
 					<key>match</key>
-					<string>%|\*|/|\-|\+</string>
+					<string>%|\*\*|\*|/|\-|\+</string>
 					<key>name</key>
 					<string>keyword.operator.arithmetic.js</string>
 				</dict>
